@@ -1,0 +1,7 @@
+*
+!server.mjs
+!package.json
+!lib/
+!lib/feeds.json
+!public/
+!public/**

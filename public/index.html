@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en" data-api="direct">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      name="description"
+      content="Explore weather, inspect young street trees in Bremen and plan visits by priority."
+    />
+    <title>WaterInsight · Urban Tree Irrigation Planner</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./globals.css" />
+    <script type="module" src="./start.js"></script>
+  </head>
+  <body>
+    <div id="app" data-view="live">
+      <header>
+        <div class="brand">
+          <span class="brandName">WaterInsight</span>
+          <span class="brandSubtitle">Urban Tree Irrigation Planner</span>
+        </div>
+        <nav aria-label="Views">
+          <button id="mapTab" class="on" data-icon="map">Priority map</button>
+          <button id="queueTab" data-icon="list">
+            <span class="wideOnly">Visit list</span>
+            <span class="narrowOnly">List</span>
+            <span id="savedCount">0</span>
+          </button>
+        </nav>
+        <div class="right">
+          <div class="period" role="group" aria-label="Data period">
+            <a href="./" aria-current="page">
+              <span id="liveDot"></span>
+              Live
+            </a>
+            <div id="simulationTab" class="simulationTab">
+              <a
+                href="./simulation.html"
+                id="simulationLink"
+                aria-describedby="simulationTip"
+              >
+                Summer 2025 · Simulation
+              </a>
+              <button
+                id="simulationHelp"
+                type="button"
+                aria-label="Why use the simulation?"
+                aria-expanded="false"
+                aria-controls="simulationTip"
+                aria-describedby="simulationTip"
+              >
+                <svg
+                  width="17"
+                  height="17"
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="10" cy="10" r="8" />
+                  <path d="M10 9v5M10 6v.3" />
+                </svg>
+              </button>
+              <div id="simulationTip" role="tooltip" hidden>
+                <div class="tipBody">
+                  <strong>Why use the simulation?</strong>
+                  <p>
+                    The live map may show no grids that need urgent watering. Cool weather
+                    slows evaporation, and recent or forecast rain can cover the estimated
+                    water loss.
+                  </p>
+                  <p>
+                    Step through summer 2025 to see which grids need attention first as hot,
+                    dry weather sets in.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <button
+            id="info"
+            class="info"
+            aria-label="About the data"
+            title="About the data"
+            data-icon="help"
+          ></button>
+        </div>
+      </header>
+      <main>
+        <div id="workspace">
+          <section id="map" aria-label="Interactive map of Bremen">
+            <svg
+              id="geography"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-label="Clickable one-kilometre cells containing young street trees in Bremen"
+              role="group"
+            >
+              <g id="world">
+                <image
+                  id="base"
+                  href="./bremen.webp"
+                  width="46"
+                  height="34"
+                  preserveAspectRatio="none"
+                />
+                <g id="cells"></g>
+                <g
+                  id="worksOverlay"
+                  style="display: none"
+                  pointer-events="none"
+                  aria-hidden="true"
+                ></g>
+                <g id="trees" pointer-events="none"></g>
+              </g>
+              <g id="names" pointer-events="none"></g>
+              <g id="pin" pointer-events="none"></g>
+            </svg>
+            <div class="mapbuttons">
+              <button
+                class="float"
+                id="layerBtn"
+                aria-expanded="false"
+                aria-controls="menu"
+              ></button>
+              <button class="float" id="worksMap">Construction</button>
+              <button class="float" id="filter" aria-pressed="false"></button>
+              <div class="float" id="menu" hidden></div>
+            </div>
+            <div class="controls">
+              <div class="float pair">
+                <button
+                  data-icon="plus"
+                  id="plus"
+                  title="Zoom in"
+                  aria-label="Zoom in"
+                ></button>
+                <button
+                  data-icon="minus"
+                  id="minus"
+                  title="Zoom out"
+                  aria-label="Zoom out"
+                ></button>
+              </div>
+              <button
+                class="float"
+                data-icon="fit"
+                id="fit"
+                aria-label="Show whole city"
+                title="Show whole city"
+              ></button>
+            </div>
+            <div id="legend" class="float"></div>
+            <div id="scale"></div>
+            <div id="credit">
+              <a
+                href="https://www.openstreetmap.org/copyright"
+                target="_blank"
+                rel="noreferrer"
+              >
+                © OpenStreetMap contributors
+              </a>
+              · Umweltbetrieb Bremen · DWD ·
+              <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">
+                Open-Meteo
+              </a>
+            </div>
+            <div id="tip" hidden></div>
+          </section>
+          <section id="nowbar" aria-label="Current Bremen weather">
+            <div class="station">
+              <div class="feedlabel" id="stationLabel">Bremen station</div>
+              <div class="stationline">
+                <b id="temperature">–</b>
+                <span id="humidity"></span>
+                <span id="wind"></span>
+              </div>
+            </div>
+            <button id="statusDetails" title="Weather sources and update times">
+              <span class="feedlabel" id="feedTitle" aria-live="polite">
+                Checking weather…
+              </span>
+              <span id="feedSub">Latest saved model</span>
+            </button>
+            <button
+              id="reload"
+              aria-label="Refresh current weather"
+              title="Refresh current weather"
+            >
+              <svg
+                aria-hidden="true"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M20.7 10a9 9 0 1 0-1.8 8M21 4v6h-6" />
+              </svg>
+              <span>Refresh</span>
+            </button>
+          </section>
+        </div>
+        <aside aria-label="Selected cell or visit list">
+          <div id="pane">
+            <div id="details">
+              <section>
+                <div class="minirow">
+                  <div class="cap">
+                    <span class="eyebrow" id="cellId"></span>
+                    <span id="basis"></span>
+                  </div>
+                  <div class="arrows">
+                    <button
+                      id="prevCell"
+                      data-icon="left"
+                      aria-label="Previous cell by priority"
+                      title="Previous cell by priority"
+                    ></button>
+                    <button
+                      id="nextCell"
+                      data-icon="right"
+                      aria-label="Next cell by priority"
+                      title="Next cell by priority"
+                    ></button>
+                  </div>
+                </div>
+                <h1 id="area"></h1>
+                <div class="subline" id="subline"></div>
+              </section>
+              <section id="notice" class="alert"></section>
+              <section>
+                <div class="minirow">
+                  <h3 id="reasonTitle">Why this priority?</h3>
+                  <button id="calc">View details</button>
+                </div>
+                <div class="rows" id="reasons"></div>
+                <button id="worksRow"></button>
+                <div id="worksState" hidden></div>
+              </section>
+              <section id="workCard" hidden></section>
+              <section id="forecast">
+                <div class="figureHeader">
+                  <h3 id="plotTitle">Precipitation</h3>
+                  <button id="chartSwap"></button>
+                </div>
+                <div id="plot"></div>
+                <p class="footnote" id="quality"></p>
+              </section>
+            </div>
+            <div class="callaction"><button class="primary" id="save"></button></div>
+          </div>
+          <div id="queue" hidden>
+            <div class="qt">
+              <h1>Visit list</h1>
+              <button id="closeList" data-icon="close" aria-label="Return to map"></button>
+            </div>
+            <p id="queueSub"></p>
+            <div class="switch">
+              <button id="ranked">By priority</button>
+              <button id="onWorks">Near works</button>
+              <button id="mine">Saved</button>
+            </div>
+            <button id="getcsv">Export list as CSV</button>
+            <div id="qrows"></div>
+          </div>
+        </aside>
+      </main>
+      <dialog id="about" aria-labelledby="modalTitle">
+        <div class="minirow">
+          <h2 id="modalTitle">Bremen weather</h2>
+          <button data-icon="close" aria-label="Close" id="closeInfo"></button>
+        </div>
+        <div id="roadDialog" hidden></div>
+        <div id="calculation"></div>
+        <div id="method">
+          <p>
+            Use this map to choose where to inspect young street trees. Check the root area
+            and recent watering before sending a crew.
+          </p>
+          <h3>Data status</h3>
+          <div id="sourceTable"></div>
+          <p>
+            All times are local to Bremen. This page checks the station every 10 minutes and
+            the weather model every 30 minutes while open. The roadworks schedule refreshes
+            every 10 minutes. Refresh checks all three sources. If a feed fails, the map
+            labels the last successful data as saved. Station readings over 90 minutes old and
+            model readings over 3 hours old also show as saved.
+          </p>
+          <h3>Which trees are on the map?</h3>
+          <p>
+            The 7 December 2026 inventory contains
+            <b>2,536 registered street trees</b>
+            planted in 2022–26. Each of the 211 squares covers 1 km² and contains at least one
+            of these trees. Blank areas have no trees in this selection. A cell takes its name
+            from the most common district among its trees. The inventory is a fixed snapshot.
+          </p>
+          <h3>How is priority calculated?</h3>
+          <p>
+            We subtract precipitation from reference water loss (ET₀) for the past 14 days and
+            the next 48 hours. ET₀ estimates water lost from well-watered grass. Higher
+            shortfalls put a grid higher on the inspection list. The model counts snow as
+            water even if the ground is frozen.
+          </p>
+          <div id="thresholds"></div>
+          <p>
+            We apply exploratory cutoffs from summer 2024 to the rounded weather balance. They
+            have no winter calibration. Within each tier, cells with more trees close to
+            scheduled roadworks come first when the feed is current. Further ties use the
+            number of young trees, the estimated shortfall and finally cell ID. Traffic and
+            past watering are excluded.
+          </p>
+          <h3>How is construction used?</h3>
+          <p>
+            <a
+              href="https://vmz.bremen.de/baustellen/aktuell"
+              target="_blank"
+              rel="noreferrer"
+            >
+              VMZ Bremen
+            </a>
+            provides scheduled roadwork locations. We check each tree against a road section
+            or map pin for today in Bremen. Choose 25, 50 or 100 metres in the construction
+            details. We count each tree once per cell even if several notices overlap. The
+            default 25 m is a project setting for screening. Actual root damage, construction
+            activity and irrigation needs require a field check.
+          </p>
+          <p>
+            On the Construction layer, purple cells contain matched trees. Orange shows nearby
+            roadwork locations. Zoom in to see individual trees and more mapped works. The
+            feed can miss private building sites, and scheduled hours can vary. Saved records
+            and publications over 90 minutes old have no effect on the ranking. Only the live
+            view uses construction data because the 2025 archive is incomplete. See
+            <a
+              target="_blank"
+              rel="noreferrer"
+              href="https://umwelt.bremen.de/sixcms/media.php/13/SUKW_Merkblatt%20Baumschutz_16-12-2025.pdf"
+            >
+              Bremen’s guidance on protecting trees during construction
+            </a>
+            .
+          </p>
+          <h3>What is measured?</h3>
+          <p>
+            The station strip shows DWD observations at Bremen airport. The map draws on
+            hourly ICON weather estimates and forecasts at 24 locations across Bremen. Each
+            grid uses one nearby weather point. The 14-day history uses model estimates, so
+            local rain can differ. Forecasts can change.
+          </p>
+          <p>
+            Modelled soil moisture at 9–27 cm is the fraction of soil volume occupied by
+            water. We show it for context. The regression in the 2025 simulation predicts
+            plant-available water under grass at 0–60 cm. The two quantities have different
+            units, so that regression stays in the simulation.
+          </p>
+          <h3>Visit list</h3>
+          <p>
+            Selections are saved in this browser, separately for each view. Export the
+            complete ranking or your saved cells as CSV.
+          </p>
+          <p class="fine">
+            Trees ©
+            <a
+              href="https://gris2.umweltbetrieb-bremen.de/arcgis/rest/services/Baumkataster/WMS_Baumkataster_UBB_offen/MapServer/layers"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Umweltbetrieb Bremen
+            </a>
+            . Map ©
+            <a
+              href="https://www.openstreetmap.org/copyright"
+              target="_blank"
+              rel="noreferrer"
+            >
+              OpenStreetMap contributors
+            </a>
+            via Geofabrik, ODbL. Weather data ©
+            <a href="https://www.dwd.de/" target="_blank" rel="noreferrer">
+              Deutscher Wetterdienst
+            </a>
+            via
+            <a href="https://brightsky.dev/" target="_blank" rel="noreferrer">Bright Sky</a>
+            and
+            <a href="https://open-meteo.com/en/docs/dwd-api" target="_blank" rel="noreferrer">
+              Open-Meteo
+            </a>
+            . Hourly series aggregated and transformed,
+            <a
+              href="https://creativecommons.org/licenses/by/4.0/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              CC BY 4.0
+            </a>
+            . Academic prototype.
+          </p>
+        </div>
+      </dialog>
+    </div>
+    <noscript>Enable JavaScript to use this interactive map.</noscript>
+    <div id="loadIssue" role="alert" hidden>
+      Couldn’t load the map.
+      <a href="">Try again</a>
+    </div>
+  </body>
+</html>

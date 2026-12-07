@@ -1,0 +1,8 @@
+# Generated data modules keep related coordinates, days and readings together.
+public/replay-data.js
+public/sites.js
+public/snapshot.js
+public/works-snapshot.js
+ml/data/
+ml/evaluation.json
+ml/sources.json

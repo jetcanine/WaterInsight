@@ -1,0 +1,61 @@
+{
+  "results": {
+    "train_rows": 8556,
+    "test_rows": 8556,
+    "test_days": 92,
+    "sites": 2059,
+    "cells": 188,
+    "soil_cells": 93,
+    "soil_sites": 754,
+    "model_mae_pp": 3.081,
+    "persist_mae_pp": 3.596,
+    "mae_reduction_pct": 14.32,
+    "monthly_mae_pp": {
+      "6": [
+        3.017,
+        3.704
+      ],
+      "7": [
+        4.749,
+        3.936
+      ],
+      "8": [
+        1.474,
+        3.151
+      ]
+    },
+    "gauge_days": 91,
+    "radar_gauge_mae_mm": 0.358,
+    "radar_gauge_daily_r": 0.965,
+    "priorities": {
+      "Monitor": 4915,
+      "Within 24h": 4371,
+      "Low priority": 1952,
+      "Check today": 6058
+    }
+  },
+  "model": {
+    "intercept": 0.4732387530190565,
+    "coefficients": {
+      "latest soil %": -0.12581972852757864,
+      "3-day soil change": 0.1665042305429875,
+      "3-day tree-site rain": -0.08545989716600505,
+      "3-day reference ET": 0.8824181514731702,
+      "48-hour forecast rain": -0.36300452714399456,
+      "48-hour forecast reference ET": -1.5787169443860094,
+      "rain x soil": 0.07534155488039576,
+      "ET x soil": 1.3666787154453948,
+      "sqrt forecast rain": 3.6823763895920965
+    },
+    "rows": 8556,
+    "weather": [
+      36.1,
+      23.0,
+      7.9
+    ],
+    "soil": [
+      30.0,
+      50.0
+    ]
+  }
+}

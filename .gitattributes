@@ -1,0 +1,2 @@
+# The model verification script checks the exact bytes of the bundled input CSVs.
+ml/data/*.csv -text

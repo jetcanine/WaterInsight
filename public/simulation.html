@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en" data-api="direct">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      name="description"
+      content="Explore weather, inspect young street trees in Bremen and plan visits by priority."
+    />
+    <title>Simulation · Summer 2025 · WaterInsight</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./globals.css" />
+    <script type="module" src="./start.js"></script>
+  </head>
+  <body>
+    <div id="app" data-view="replay">
+      <header>
+        <div class="brand">
+          <span class="brandName">WaterInsight</span>
+          <span class="brandSubtitle">Urban Tree Irrigation Planner</span>
+        </div>
+        <nav aria-label="Views">
+          <button id="mapTab" class="on" data-icon="map">Priority map</button>
+          <button id="queueTab" data-icon="list">
+            <span class="wideOnly">Visit list</span>
+            <span class="narrowOnly">List</span>
+            <span id="savedCount">0</span>
+          </button>
+        </nav>
+        <div class="right">
+          <div class="period" role="group" aria-label="Data period">
+            <a href="./">
+              <span id="liveDot"></span>
+              Live
+            </a>
+            <div id="simulationTab" class="simulationTab">
+              <a
+                href="./simulation.html"
+                id="simulationLink"
+                aria-current="page"
+                aria-describedby="simulationTip"
+              >
+                Summer 2025 · Simulation
+              </a>
+              <button
+                id="simulationHelp"
+                type="button"
+                aria-label="Why use the simulation?"
+                aria-expanded="false"
+                aria-controls="simulationTip"
+                aria-describedby="simulationTip"
+              >
+                <svg
+                  width="17"
+                  height="17"
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="10" cy="10" r="8" />
+                  <path d="M10 9v5M10 6v.3" />
+                </svg>
+              </button>
+              <div id="simulationTip" role="tooltip" hidden>
+                <div class="tipBody">
+                  <strong>Why use the simulation?</strong>
+                  <p>
+                    The live map may show no grids that need urgent watering. Cool weather
+                    slows evaporation, and recent or forecast rain can cover the estimated
+                    water loss.
+                  </p>
+                  <p>
+                    Step through summer 2025 to see which grids need attention first as hot,
+                    dry weather sets in.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <button
+            id="info"
+            class="info"
+            aria-label="About the data"
+            title="About the data"
+            data-icon="help"
+          ></button>
+        </div>
+      </header>
+      <main>
+        <div id="workspace">
+          <section id="replay" aria-labelledby="simulationHeading">
+            <div class="dateblock">
+              <h1 id="simulationHeading">Simulation</h1>
+              <strong id="dateText">21 Jul 2025</strong>
+            </div>
+            <button id="play" aria-label="Play simulation"></button>
+            <div class="tracks">
+              <button
+                class="step"
+                id="prevDay"
+                data-icon="left"
+                title="Previous day"
+                aria-label="Previous day"
+              ></button>
+              <div class="rail">
+                <input
+                  type="range"
+                  min="1"
+                  max="92"
+                  value="51"
+                  id="day"
+                  aria-label="Simulation day in summer 2025"
+                />
+                <div class="ticks">
+                  <span>1 Jun</span>
+                  <span>24 Jun</span>
+                  <span>16 Jul</span>
+                  <span>8 Aug</span>
+                  <span>31 Aug</span>
+                </div>
+              </div>
+              <button
+                class="step"
+                id="nextDay"
+                data-icon="right"
+                title="Next day"
+                aria-label="Next day"
+              ></button>
+            </div>
+          </section>
+          <section id="map" aria-label="Interactive map of Bremen">
+            <svg
+              id="geography"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-label="Clickable one-kilometre cells containing young street trees in Bremen"
+              role="group"
+            >
+              <g id="world">
+                <image
+                  id="base"
+                  href="./bremen.webp"
+                  width="46"
+                  height="34"
+                  preserveAspectRatio="none"
+                />
+                <g id="cells"></g>
+                <g id="trees" pointer-events="none"></g>
+              </g>
+              <g id="names" pointer-events="none"></g>
+              <g id="pin" pointer-events="none"></g>
+            </svg>
+            <div class="mapbuttons">
+              <button
+                class="float"
+                id="layerBtn"
+                aria-expanded="false"
+                aria-controls="menu"
+              ></button>
+              <button class="float" id="filter" aria-pressed="false"></button>
+              <div class="float" id="menu" hidden></div>
+            </div>
+            <div class="controls">
+              <div class="float pair">
+                <button
+                  data-icon="plus"
+                  id="plus"
+                  title="Zoom in"
+                  aria-label="Zoom in"
+                ></button>
+                <button
+                  data-icon="minus"
+                  id="minus"
+                  title="Zoom out"
+                  aria-label="Zoom out"
+                ></button>
+              </div>
+              <button
+                class="float"
+                data-icon="fit"
+                id="fit"
+                aria-label="Show whole city"
+                title="Show whole city"
+              ></button>
+            </div>
+            <div id="legend" class="float"></div>
+            <div id="scale"></div>
+            <div id="credit">
+              <a
+                href="https://www.openstreetmap.org/copyright"
+                target="_blank"
+                rel="noreferrer"
+              >
+                © OpenStreetMap contributors
+              </a>
+              · Umweltbetrieb Bremen · DWD · Open-Meteo
+            </div>
+            <div id="tip" hidden></div>
+          </section>
+        </div>
+        <aside aria-label="Selected cell or visit list">
+          <div id="pane">
+            <div id="details">
+              <section>
+                <div class="minirow">
+                  <div class="cap">
+                    <span class="eyebrow" id="cellId"></span>
+                    <span id="basis"></span>
+                  </div>
+                  <div class="arrows">
+                    <button
+                      id="prevCell"
+                      data-icon="left"
+                      aria-label="Previous cell by priority"
+                      title="Previous cell by priority"
+                    ></button>
+                    <button
+                      id="nextCell"
+                      data-icon="right"
+                      aria-label="Next cell by priority"
+                      title="Next cell by priority"
+                    ></button>
+                  </div>
+                </div>
+                <h2 class="sectionTitle" id="area"></h2>
+                <div class="subline" id="subline"></div>
+              </section>
+              <section id="notice" class="alert"></section>
+              <section>
+                <div class="minirow">
+                  <h3>Why this priority?</h3>
+                  <button id="calc">View details</button>
+                </div>
+                <div class="rows" id="reasons"></div>
+              </section>
+              <section id="forecast">
+                <div class="figureHeader">
+                  <h3 id="plotTitle">Soil water</h3>
+                  <button id="chartSwap"></button>
+                </div>
+                <div id="plot"></div>
+                <p class="footnote" id="quality"></p>
+              </section>
+            </div>
+            <div class="callaction"><button class="primary" id="save"></button></div>
+          </div>
+          <div id="queue" hidden>
+            <div class="qt">
+              <h2 class="sectionTitle">Visit list</h2>
+              <button id="closeList" data-icon="close" aria-label="Return to map"></button>
+            </div>
+            <p id="queueSub"></p>
+            <div class="switch">
+              <button id="ranked">By priority</button>
+              <button id="mine">Saved</button>
+            </div>
+            <button id="getcsv">Export list as CSV</button>
+            <div id="qrows"></div>
+          </div>
+        </aside>
+      </main>
+      <dialog id="about" aria-labelledby="modalTitle">
+        <div class="minirow">
+          <h2 id="modalTitle">Summer 2025</h2>
+          <button data-icon="close" aria-label="Close" id="closeInfo"></button>
+        </div>
+        <div id="calculation"></div>
+        <div id="method">
+          <p>
+            <b>1 June – 31 August 2025.</b>
+            This simulation uses historical weather to rank sites for inspection. It does not
+            show observed tree stress, confirmed watering needs or recorded watering visits.
+          </p>
+          <h3>Which trees are on the map?</h3>
+          <p>
+            2,059 registered street trees in 188 one-kilometre cells. We selected planting
+            years 2021–24 from a later registry snapshot. The 2025 records lack planting
+            dates, so we excluded them. This is a fixed group of sites, not a reconstruction
+            of the full 2025 inventory. District labels use the most common district among the
+            cell’s trees.
+          </p>
+          <h3>How are visits ranked?</h3>
+          <p>
+            For each day we add 14 prior days of reference water loss (ET₀) and the 48-hour
+            outlook, then subtract rainfall over the same periods. A positive balance
+            indicates a weather shortfall. ET₀ estimates the water a well-watered grass
+            surface would lose. The June–August 2024 distribution across these locations
+            provides one season of comparison.
+          </p>
+          <div id="thresholds"></div>
+          <p>
+            Where DWD supplies a model value, a 48-hour soil forecast below 30% raises the
+            tier to Check today. A forecast from 30% to below 50% sets a minimum of Monitor.
+            These are exploratory flags inspired by
+            <a href="https://www.ufz.de/index.php?de=37937" target="_blank" rel="noreferrer">
+              UFZ indicators for 0–25 cm topsoil
+            </a>
+            . This project uses DWD grass at 0–60 cm. Neither is a measurement at the tree’s
+            roots. Values above 100% are possible.
+          </p>
+          <p>
+            The more urgent signal wins. Ties go to cells with more young trees, then a larger
+            weather shortfall, then cell ID. All 188 cells reach the highest tier together on
+            18 of the 92 days. The visit list still ranks them.
+          </p>
+          <h3>What the model predicts</h3>
+          <p>
+            Ridge regression learned two-day changes in DWD’s plant-available soil water under
+            grass during summer 2024. The model uses earlier soil values, recent rainfall and
+            reference water loss, plus archived outlooks. For the 95 cells without a soil
+            value, only weather sets priority.
+          </p>
+          <div id="results"></div>
+          <p>
+            Mean absolute error is in percentage points against later DWD model values. The
+            comparison uses the same 93 cells in a later summer, with 8,556 cell-days per
+            season. July was harder for the regression. This test covers the soil proxy only.
+            We have no tree-level validation or water-savings estimate.
+          </p>
+          <h3>Timing and sources</h3>
+          <p>
+            Simulation dates use UTC. Earlier days use DWD radar estimates sampled at each
+            tree and averaged by cell, plus regional ET₀ from Open-Meteo. Daily radar files
+            contain 24 hourly intervals ending at 00:50–23:50 UTC. The outlook combines
+            archived predictions made 24 hours ahead for the first day and 48 hours ahead for
+            the second. It represents one Bremen location and combines several forecast runs.
+          </p>
+          <p>
+            Station readings come from Bremen 00691 and provide context. DWD soil and weather
+            archives have retrospective quality checks. A date in the simulation does not
+            guarantee all inputs were published at that moment. Previous irrigation,
+            construction, species effects and traffic are excluded. Choices are stored in this
+            browser separately for the simulation. Export them from the visit list.
+          </p>
+          <p class="fine">
+            Tree locations ©
+            <a
+              href="https://gris2.umweltbetrieb-bremen.de/arcgis/rest/services/Baumkataster/WMS_Baumkataster_UBB_offen/MapServer/layers"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Umweltbetrieb Bremen
+            </a>
+            . Processed
+            <a
+              href="https://opendata.dwd.de/climate_environment/CDC/grids_germany/hourly/radolan/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              radar
+            </a>
+            ,
+            <a
+              href="https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              station
+            </a>
+            and
+            <a
+              href="https://opendata.dwd.de/climate_environment/CDC/grids_germany/daily/soil_moisture/grass/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              soil grids
+            </a>
+            © Deutscher Wetterdienst.
+            <a
+              href="https://open-meteo.com/en/docs/historical-weather-api"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Weather history
+            </a>
+            and
+            <a
+              href="https://open-meteo.com/en/docs/previous-runs-api"
+              target="_blank"
+              rel="noreferrer"
+            >
+              archived forecasts
+            </a>
+            via Open-Meteo,
+            <a
+              href="https://creativecommons.org/licenses/by/4.0/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              CC BY 4.0
+            </a>
+            . Map ©
+            <a
+              href="https://www.openstreetmap.org/copyright"
+              target="_blank"
+              rel="noreferrer"
+            >
+              OpenStreetMap contributors
+            </a>
+            , ODbL via Geofabrik. Research preview. Confirm municipal reuse terms before
+            public release.
+          </p>
+        </div>
+      </dialog>
+    </div>
+    <noscript>Enable JavaScript to use this interactive map.</noscript>
+    <div id="loadIssue" role="alert" hidden>
+      Couldn’t load the map.
+      <a href="">Try again</a>
+    </div>
+  </body>
+</html>

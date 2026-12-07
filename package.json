@@ -1,0 +1,15 @@
+{
+  "name": "waterinsight",
+  "version": "1.0.0",
+  "description": "Bremen urban tree irrigation planner with live observations and a summer 2025 simulation",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "check:feeds": "node scripts/check-feeds.mjs"
+  }
+}
