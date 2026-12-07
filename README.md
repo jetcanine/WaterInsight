@@ -2,7 +2,9 @@
 
 **Urban Tree Irrigation Planner · Bremen, Germany**
 
-WaterInsight ranks one-square-kilometre grid cells to help a field crew decide **where to inspect young street trees first**. Select a cell to see its trees, rainfall, estimated water loss and the reason for its priority. Save cells to a visit list and export the list as a CSV.
+WaterInsight helps field crews in Bremen decide which areas to visit first by showing where young street trees may need water and how many grow in each area. The goal is to save water by helping crews avoid unnecessary watering.
+
+Each square on the map covers 1 km². Select a square to see its trees, recent rainfall, estimated water loss, and why it ranks high or low on the visit list. You can save the areas you plan to visit and download your list as a CSV file.
 
 On 21 July 2025, a cell in Osterholz ranked first for inspection even though its weather deficit alone suggested a routine check. The soil forecast explains why. The [worked example](#worked-example) traces that decision from nine input values to the map.
 
